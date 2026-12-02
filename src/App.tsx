@@ -14,7 +14,7 @@ import { ToastProvider } from '@/components/ui/Toast';
 import { PWAInstallPrompt } from '@/components/pwa/PWAInstallPrompt';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { WidgetPreview } from '@/components/mood/WidgetPreview';
-import { acceptCoupleInvite } from '@/lib/supabase';
+import { acceptCoupleInvite, isSupabaseConfigured } from '@/lib/supabase';
 import { formatWidgetTimeAgo } from '@/lib/utils';
 import type { Couple } from '@/lib/types';
 
@@ -289,7 +289,23 @@ function PairingLinkPage() {
   );
 }
 
+function MissingConfig() {
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4">
+      <div className="card-glass p-8 max-w-md w-full text-center">
+        <Heart size={48} className="mx-auto mb-4 text-red-500" />
+        <h2 className="font-display font-bold text-xl mb-2">Configuração pendente</h2>
+        <p className="text-slate-500 dark:text-slate-400 text-sm">
+          Defina <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code> nas variáveis de ambiente
+          e faça um novo deploy.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function AppWithProviders() {
+  if (!isSupabaseConfigured) return <MissingConfig />;
   return (
     <ToastProvider>
       <App />

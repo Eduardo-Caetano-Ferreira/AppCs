@@ -6,8 +6,10 @@ import { createClient, type SupabaseClient, type RealtimeChannel } from '@supaba
 import type { Database } from './database.types';
 import { SUPABASE_CONFIG } from './constants';
 
+export const isSupabaseConfigured = Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+
 // Verificar configuração
-if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) {
+if (!isSupabaseConfigured) {
   console.warn(
     '⚠️ Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env'
   );
@@ -15,8 +17,9 @@ if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) {
 
 // Cliente Supabase tipado
 export const supabase: SupabaseClient<Database> = createClient<Database>(
-  SUPABASE_CONFIG.url,
-  SUPABASE_CONFIG.anonKey,
+  // placeholders evitam que o createClient lance erro e derrube o app; a UI mostra o aviso de configuração
+  SUPABASE_CONFIG.url || 'http://localhost:54321',
+  SUPABASE_CONFIG.anonKey || 'not-configured',
   {
     auth: {
       autoRefreshToken: true,
