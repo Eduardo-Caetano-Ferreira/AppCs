@@ -4,6 +4,8 @@ import path from 'path';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // aceita também as variáveis criadas pela integração Vercel↔Supabase (públicas por natureza)
+  envPrefix: ['VITE_', 'NEXT_PUBLIC_SUPABASE_'],
   plugins: [
     react(),
     VitePWA({
