@@ -1,72 +1,48 @@
 // ============================================
-// PÁGINA DE AUTENTICAÇÃO - MOODLINK
+// PÁGINA DE LOGIN (USUÁRIO + SENHA) - MOODLINK
 // ============================================
 
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Chrome, Heart, Sparkles, ArrowRight, CheckCircle, type LucideIcon } from 'lucide-react';
-import { Button, Input } from '@/components/ui/Button';
+import { User, Lock, Eye, EyeOff, Heart, Sparkles, MessageCircle, ArrowRight, type LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useAuthActions } from '@/hooks/useAuth';
-import { useAppStore, useAuth } from '@/stores/useAppStore';
 import { cn } from '@/lib/utils';
 
+const FIELD =
+  'w-full pl-10 py-3.5 bg-white dark:bg-slate-800 border rounded-2xl border-slate-200 dark:border-slate-700 ' +
+  'text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 ' +
+  'focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500';
+
 export function AuthPage() {
-  const { signInWithEmail, signInWithGoogle } = useAuthActions();
-  const { authState, user } = useAuth();
-  const { setError } = useAppStore();
+  const { signInWithUsername } = useAuthActions();
 
-  const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleEmailSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-
-    setLoading(true);
-    setError(null);
-
-    const { error } = await signInWithEmail(email.trim());
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
-    } else {
-      setSent(true);
-    }
-  }, [email, signInWithEmail, setError]);
-
-  const handleGoogleSignIn = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
-    const { error } = await signInWithGoogle();
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
-    }
-  }, [signInWithGoogle, setError]);
-
-  // Se já autenticado, redirecionar (feito pelo router)
-  if (authState === 'authenticated' || authState === 'paired') {
-    return null; // O App.tsx fará o redirect
-  }
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (loading) return;
+      setLoading(true);
+      setError(null);
+      const { error } = await signInWithUsername(username, password);
+      setLoading(false);
+      // Em caso de sucesso o listener de auth leva o usuário para o app
+      if (error) setError(error);
+    },
+    [username, password, loading, signInWithUsername]
+  );
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="min-h-screen flex flex-col"
-    >
-      {/* Background decorativo */}
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen flex flex-col">
       <div className="absolute inset-0 bg-gradient-to-br from-primary-500/10 via-transparent to-accent-500/10" />
-      <div className="absolute top-0 right-0 w-72 h-72 bg-primary-500/10 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2" />
-      <div className="absolute bottom-0 left-0 w-72 h-72 bg-accent-500/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
 
       <main className="relative flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          {/* Logo/Icon */}
           <motion.div
             initial={{ scale: 0, rotate: -180 }}
             animate={{ scale: 1, rotate: 0 }}
@@ -78,143 +54,91 @@ export function AuthPage() {
             </div>
           </motion.div>
 
-          {/* Título */}
-          <motion.div
+          <div className="text-center mb-8">
+            <h1 className="font-display font-bold text-3xl text-slate-900 dark:text-slate-100 mb-2">MoodLink</h1>
+            <p className="text-slate-500 dark:text-slate-400">Compartilhe seu humor com quem você ama</p>
+          </div>
+
+          <motion.form
+            onSubmit={handleSubmit}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-center mb-8"
-          >
-            <h1 className="font-display font-bold text-3xl text-slate-900 dark:text-slate-100 mb-2">
-              MoodLink
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400">
-              {sent ? 'Verifique seu e-mail para entrar' : 'Compartilhe seu humor com quem você ama'}
-            </p>
-          </motion.div>
-
-          {/* Card de Login */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
             className="card-glass p-6 space-y-4"
           >
-            {!sent ? (
-              <>
-                {/* Email Login */}
-                <form onSubmit={handleEmailSubmit} className="space-y-4">
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                      Seu e-mail
-                    </label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                      <input
-                        id="email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="voce@exemplo.com"
-                        className={cn(
-                          'w-full pl-10 pr-4 py-3.5 bg-white dark:bg-slate-800 border rounded-2xl',
-                          'text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500',
-                          'focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500',
-                          'border-slate-200 dark:border-slate-700'
-                        )}
-                        inputMode="email"
-                        autoComplete="email"
-                        required
-                        disabled={loading}
-                      />
-                    </div>
-                  </div>
-
-                  <Button type="submit" fullWidth size="lg" loading={loading}>
-                    <ArrowRight size={20} />
-                    {loading ? 'Enviando...' : 'Entrar com link mágico'}
-                  </Button>
-                </form>
-
-                {/* Divider */}
-                <div className="relative my-4">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-200 dark:border-slate-700" />
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-4 bg-white/80 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400">
-                      ou continue com
-                    </span>
-                  </div>
-                </div>
-
-                {/* Google Login */}
-                <Button
-                  variant="secondary"
-                  fullWidth
-                  size="lg"
-                  onClick={handleGoogleSignIn}
-                  loading={loading}
+            <div>
+              <label htmlFor="username" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Nome de usuário
+              </label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                <input
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="ex: joao"
+                  className={cn(FIELD, 'pr-4')}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  required
                   disabled={loading}
-                >
-                  <Chrome size={20} />
-                  Continuar com Google
-                </Button>
-              </>
-            ) : (
-              // Email sent state
-              <div className="text-center py-8">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                  className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-green-100 dark:bg-green-900/30 mb-4"
-                >
-                  <CheckCircle size={32} className="text-green-600 dark:text-green-400" />
-                </motion.div>
-
-                <h2 className="font-display font-bold text-xl mb-2">
-                  Link enviado! ✨
-                </h2>
-                <p className="text-slate-500 dark:text-slate-400 mb-4">
-                  Enviamos um link mágico para <strong>{email}</strong>
-                </p>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-                  Verifique sua caixa de entrada (e spam) e clique no link para entrar.
-                </p>
-
-                <Button variant="secondary" fullWidth onClick={() => setSent(false)}>
-                  <Sparkles size={20} className="mr-2" />
-                  Usar outro e-mail
-                </Button>
+                />
               </div>
-            )}
-          </motion.div>
+            </div>
 
-          {/* Features */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="mt-8 grid grid-cols-3 gap-4 text-center"
-          >
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Senha
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="mínimo 6 caracteres"
+                  className={cn(FIELD, 'pr-12')}
+                  autoComplete="current-password"
+                  required
+                  minLength={6}
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400"
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                {error}
+              </p>
+            )}
+
+            <Button type="submit" fullWidth size="lg" loading={loading}>
+              <ArrowRight size={20} />
+              {loading ? 'Entrando...' : 'Entrar'}
+            </Button>
+
+            <p className="text-xs text-center text-slate-500 dark:text-slate-400">
+              Primeira vez? É só escolher um usuário e uma senha: a conta é criada automaticamente.
+            </p>
+          </motion.form>
+
+          <div className="mt-8 grid grid-cols-3 gap-4 text-center">
             <FeatureIcon icon={Heart} label="Humores" color="text-red-500" />
             <FeatureIcon icon={Sparkles} label="Desenhos" color="text-warm-500" />
-            <FeatureIcon icon={Mail} label="Mensagens" color="text-primary-500" />
-          </motion.div>
-
-          {/* Footer */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="mt-10 text-center text-sm text-slate-500 dark:text-slate-400"
-          >
-            Ao continuar, você concorda com nossos{' '}
-            <a href="#" className="text-primary-600 dark:text-primary-400 hover:underline">Termos de Uso</a>
-            {' '}e{' '}
-            <a href="#" className="text-primary-600 dark:text-primary-400 hover:underline">Política de Privacidade</a>
-          </motion.p>
+            <FeatureIcon icon={MessageCircle} label="Mensagens" color="text-primary-500" />
+          </div>
         </div>
       </main>
     </motion.div>
@@ -224,7 +148,7 @@ export function AuthPage() {
 function FeatureIcon({ icon: Icon, label, color }: { icon: LucideIcon; label: string; color: string }) {
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className={cn('w-12 h-12 rounded-xl flex items-center justify-center', `${color}/10`)}>
+      <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800">
         <Icon size={24} className={color} />
       </div>
       <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{label}</span>

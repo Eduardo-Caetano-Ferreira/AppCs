@@ -158,6 +158,40 @@ export function useAuthActions() {
     return { error: null };
   }, [setLoading, setError]);
 
+  // Login por usuário + senha. Se o usuário não existe, a conta é criada na hora (sem cadastro separado).
+  // Internamente usa um e-mail sintético (usuario@moodlink.app); nenhum e-mail é enviado.
+  const signInWithUsername = useCallback(async (rawUsername: string, password: string) => {
+    const username = rawUsername.trim();
+    const key = username.toLowerCase();
+    if (!/^[a-z0-9._-]{3,20}$/.test(key)) {
+      return { error: 'Usuário deve ter 3 a 20 caracteres (letras, números, ponto, _ ou -).' };
+    }
+    if (password.length < 6) return { error: 'A senha precisa ter pelo menos 6 caracteres.' };
+
+    const email = `${key}@moodlink.app`;
+
+    const signIn = await supabase.auth.signInWithPassword({ email, password });
+    if (!signIn.error) return { error: null };
+    if (!/invalid login credentials/i.test(signIn.error.message)) return { error: signIn.error.message };
+
+    // Credenciais não batem: ou o usuário não existe (cria), ou a senha está errada.
+    const signUp = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: username } },
+    });
+    if (signUp.error) {
+      if (/already registered|already exists/i.test(signUp.error.message)) {
+        return { error: 'Senha incorreta para este usuário.' };
+      }
+      return { error: signUp.error.message };
+    }
+    if (!signUp.data.session) {
+      return { error: 'Conta criada, mas o Supabase exige confirmação de e-mail. Desative "Confirm email" em Authentication → Providers → Email.' };
+    }
+    return { error: null };
+  }, []);
+
   const signInWithGoogle = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -184,6 +218,7 @@ export function useAuthActions() {
   return {
     signInWithEmail,
     signInWithGoogle,
+    signInWithUsername,
     signOut,
   };
 }
