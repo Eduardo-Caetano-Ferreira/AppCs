@@ -14,7 +14,7 @@ export function PWAInstallPrompt() {
   const [visible, setVisible] = useState(false);
   const [iosDismissed, setIosDismissed] = useState(() => {
     try {
-      return localStorage.getItem(DISMISS_KEY) === 'true';
+      return sessionStorage.getItem(DISMISS_KEY) === 'true';
     } catch {
       return false;
     }
@@ -22,26 +22,27 @@ export function PWAInstallPrompt() {
 
   const canShow = !isInstalled && (installPromptAvailable || (isIOS && !iosDismissed));
 
-  // Pequeno atraso para não interromper o primeiro contato
+  // Aparece logo ao abrir o site (some só até o fim da sessão se o usuário dispensar)
   useEffect(() => {
     if (!canShow) {
       setVisible(false);
       return;
     }
-    const t = setTimeout(() => setVisible(true), 8000);
+    const t = setTimeout(() => setVisible(true), 800);
     return () => clearTimeout(t);
   }, [canShow]);
 
   const handleDismiss = () => {
     setVisible(false);
     try {
-      localStorage.setItem(DISMISS_KEY, 'true');
+      sessionStorage.setItem(DISMISS_KEY, 'true');
     } catch {
       /* ignore */
     }
     setIosDismissed(true);
     dismiss();
   };
+
 
   return (
     <AnimatePresence>

@@ -30,8 +30,8 @@ export function usePWA() {
       e.preventDefault();
       const promptEvent = e as BeforeInstallPromptEvent;
 
-      // Não mostrar se já dispensou ou já instalou
-      if (getInstallPromptDismissed() || isStandalone) return;
+      // Não mostrar se já instalou
+      if (isStandalone) return;
 
       setInstallPromptAvailable(true, promptEvent);
     };
@@ -75,9 +75,9 @@ export function usePWA() {
     }
   }, [deferredPrompt, setInstallPromptAvailable]);
 
+  // Dispensar vale só para esta sessão (o componente guarda isso em sessionStorage)
   const dismiss = useCallback(() => {
     setInstallPromptAvailable(false, null);
-    setInstallPromptDismissed();
   }, [setInstallPromptAvailable]);
 
   // Para iOS - mostrar instruções de "Adicionar à Tela de Início"
