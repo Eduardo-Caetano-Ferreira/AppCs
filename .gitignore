@@ -1,0 +1,81 @@
+# ============================================
+# MOODLINK - GITIGNORE
+# ============================================
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.local
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Capacitor
+capacitor/
+android/app/build/
+android/app/release/
+android/.gradle/
+android/gradle/
+android/local.properties
+ios/App/App.xcworkspace/
+ios/App/Pods/
+ios/App/*.xcodeproj/
+ios/App/DerivedData/
+ios/.xcode.env
+ios/Podfile.lock
+
+# PWA
+public/sw.js
+public/workbox-*.js
+public/manifest.json
+
+# Misc
+*.pem
+.vercel
+.netlify
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# IDE specific
+*.vsix
+dev-dist/
