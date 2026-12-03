@@ -170,25 +170,12 @@ export function useAuthActions() {
     // Sem senha para o usuário: o Supabase exige uma, então ela é derivada do nome (login só por nome de usuário).
     const password = `moodlink::${key}::v1`;
 
-    const signIn = await supabase.auth.signInWithPassword({ email, password });
-    if (!signIn.error) return { error: null };
-    if (!/invalid login credentials/i.test(signIn.error.message)) return { error: signIn.error.message };
+    // A função garante que a conta existe (cria sem exigir e-mail real); depois é só entrar.
+    const ensure = await supabase.functions.invoke('username-login', { body: { username } });
+    if (ensure.error) return { error: 'Não foi possível entrar agora. Tente novamente.' };
 
-    // Credenciais não batem: ou o usuário não existe (cria), ou a senha está errada.
-    const signUp = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: username } },
-    });
-    if (signUp.error) {
-      if (/already registered|already exists/i.test(signUp.error.message)) {
-        return { error: 'Este nome já existe com outra senha (conta antiga). Escolha outro nome de usuário.' };
-      }
-      return { error: signUp.error.message };
-    }
-    if (!signUp.data.session) {
-      return { error: 'Conta criada, mas o Supabase exige confirmação de e-mail. Desative "Confirm email" em Authentication → Providers → Email.' };
-    }
+    const signIn = await supabase.auth.signInWithPassword({ email, password });
+    if (signIn.error) return { error: 'Este nome já existe com outra senha (conta antiga). Escolha outro nome de usuário.' };
     return { error: null };
   }, []);
 
