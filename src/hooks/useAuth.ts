@@ -23,10 +23,10 @@ export function useAuthInitializer() {
 
   // Listener de mudança de auth
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      setSession(session);
+    let loadedUserId: string | null = null;
 
-      if (event === 'SIGNED_IN' && session?.user) {
+    const loadSession = async (session: NonNullable<Parameters<typeof setSession>[0]>) => {
+      {
         setLoading(true);
         setError(null);
 
@@ -88,18 +88,30 @@ export function useAuthInitializer() {
           }
         } catch (err) {
           console.error('Erro na inicialização:', err);
+          loadedUserId = null; // permite tentar de novo
           setError('Falha ao carregar perfil. Tente novamente.');
           setAuthState('unauthenticated');
         } finally {
           setLoading(false);
         }
+      }
+    };
+
+    // IMPORTANTE: o callback do supabase-js não pode aguardar outras chamadas ao Supabase (deadlock).
+    // Por isso ele é síncrono e adia o trabalho com setTimeout.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setSession(session);
+
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+        if (loadedUserId === session.user.id) return; // evita recarregar ao voltar para a aba
+        loadedUserId = session.user.id;
+        setTimeout(() => { void loadSession(session); }, 0);
       } else if (event === 'SIGNED_OUT') {
+        loadedUserId = null;
         logout();
         setAuthState('unauthenticated');
-      } else if (event === 'INITIAL_SESSION') {
-        if (!session) {
-          setAuthState('unauthenticated');
-        }
+      } else if (event === 'INITIAL_SESSION' && !session) {
+        setAuthState('unauthenticated');
       }
     });
 
