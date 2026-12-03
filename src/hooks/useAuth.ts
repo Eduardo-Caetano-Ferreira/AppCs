@@ -158,17 +158,17 @@ export function useAuthActions() {
     return { error: null };
   }, [setLoading, setError]);
 
-  // Login por usuário + senha. Se o usuário não existe, a conta é criada na hora (sem cadastro separado).
+  // Login só com nome de usuário. Se o nome já existe, entra; se não existe, a conta é criada na hora.
   // Internamente usa um e-mail sintético (usuario@moodlink.app); nenhum e-mail é enviado.
-  const signInWithUsername = useCallback(async (rawUsername: string, password: string) => {
+  const signInWithUsername = useCallback(async (rawUsername: string) => {
     const username = rawUsername.trim();
     const key = username.toLowerCase();
     if (!/^[a-z0-9._-]{3,20}$/.test(key)) {
       return { error: 'Usuário deve ter 3 a 20 caracteres (letras, números, ponto, _ ou -).' };
     }
-    if (password.length < 6) return { error: 'A senha precisa ter pelo menos 6 caracteres.' };
-
     const email = `${key}@moodlink.app`;
+    // Sem senha para o usuário: o Supabase exige uma, então ela é derivada do nome (login só por nome de usuário).
+    const password = `moodlink::${key}::v1`;
 
     const signIn = await supabase.auth.signInWithPassword({ email, password });
     if (!signIn.error) return { error: null };
@@ -182,7 +182,7 @@ export function useAuthActions() {
     });
     if (signUp.error) {
       if (/already registered|already exists/i.test(signUp.error.message)) {
-        return { error: 'Senha incorreta para este usuário.' };
+        return { error: 'Este nome já existe com outra senha (conta antiga). Escolha outro nome de usuário.' };
       }
       return { error: signUp.error.message };
     }

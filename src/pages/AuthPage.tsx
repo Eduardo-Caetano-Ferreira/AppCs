@@ -4,7 +4,7 @@
 
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { User, Lock, Eye, EyeOff, Heart, Sparkles, MessageCircle, ArrowRight, type LucideIcon } from 'lucide-react';
+import { User, Heart, Sparkles, MessageCircle, ArrowRight, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuthActions } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
@@ -18,8 +18,6 @@ export function AuthPage() {
   const { signInWithUsername } = useAuthActions();
 
   const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,12 +27,12 @@ export function AuthPage() {
       if (loading) return;
       setLoading(true);
       setError(null);
-      const { error } = await signInWithUsername(username, password);
+      const { error } = await signInWithUsername(username);
       setLoading(false);
       // Em caso de sucesso o listener de auth leva o usuário para o app
       if (error) setError(error);
     },
-    [username, password, loading, signInWithUsername]
+    [username, loading, signInWithUsername]
   );
 
   return (
@@ -89,35 +87,6 @@ export function AuthPage() {
               </div>
             </div>
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Senha
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="mínimo 6 caracteres"
-                  className={cn(FIELD, 'pr-12')}
-                  autoComplete="current-password"
-                  required
-                  minLength={6}
-                  disabled={loading}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400"
-                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
-            </div>
-
             {error && (
               <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {error}
@@ -130,7 +99,7 @@ export function AuthPage() {
             </Button>
 
             <p className="text-xs text-center text-slate-500 dark:text-slate-400">
-              Primeira vez? É só escolher um usuário e uma senha: a conta é criada automaticamente.
+              Digite seu nome de usuário e pronto. Se o nome já existir, você entra nele; se não, ele é criado.
             </p>
           </motion.form>
 
